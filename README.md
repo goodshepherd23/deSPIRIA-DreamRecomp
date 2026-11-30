@@ -26,6 +26,9 @@ needed**. This kit adds the fixes deSPIRIA needs, its tuned configuration, and a
 - **Full Game Beta 1** (v0.1.2): the **Swift** build is confirmed working. Setup also accepts the
   Original and VMU party status builds, but no one has reported on them yet.
 - **Full speed** on a 15 W Intel i7-1355U laptop with integrated graphics.
+- **Clean sound from the start** (v0.1.4): sound no longer glitches while the game is loading. A
+  25-second test from boot on Beta 2 had no dropouts; see
+  [what this kit changes](#what-this-kit-changes-in-dream-recomp).
 - **Saves** go to a memory card file, `saves\vmu-a1.bin` in your
   [data folder](#where-your-files-live), outside the app folder.
 - Keyboard and SDL-compatible controllers.
