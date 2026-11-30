@@ -157,6 +157,11 @@ All fixes are in `kit\overlay`, applied over dream-recomp `51a148c`:
   ahead and throwing sound away. It now owns its state and forgives a hitch instead of sprinting.
 - **No crackles** (v0.1.1): instead of dropping sound when the sound card's clock and the PC's
   drift apart, playback speed is nudged by at most half a percent to keep the queue steady.
+- **Clean sound at start** (v0.1.4): the sound device used to start playing on an empty queue,
+  and the gentle speed nudge above took about 19 seconds to build up its cushion, so a slow frame
+  while the game was still loading made it crackle. It now waits until the queue holds its cushion
+  (under a tenth of a second) before playing, and if it ever runs dry it pauses to refill: one
+  short gap instead of a run of crackles.
 - **Letterbox bars** (v0.1.1): in a wide window the right-hand bar showed the picture's last
   column smeared across it; the bars are now black.
 - **Windows builds** copy the DLLs a program needs next to it.

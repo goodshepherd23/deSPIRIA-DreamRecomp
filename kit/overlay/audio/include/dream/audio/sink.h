@@ -13,6 +13,13 @@
 // SDL's playback ratio, by at most half a percent, to hold the queue near half the high-water mark.
 // Half a percent is far below what anyone hears as pitch. Dropping stays as the safeguard for a
 // guest that sprints.
+//
+// Steering that gentle fills an empty queue slowly: half a percent of 44.1 kHz is about 220
+// samples a second, so from empty it took some 19 seconds to reach the target. A device started
+// on an empty queue therefore spent the game's first seconds -- when loading makes slow frames
+// likeliest -- with almost no cushion, and every slow frame ran it dry: crackling at start. So the
+// device stays paused until the queue reaches the target, and if it ever runs dry it pauses again
+// until the queue is back at the target: one short gap instead of a run of crackles.
 #pragma once
 
 #include <cstdint>
@@ -51,7 +58,8 @@ public:
     // picture.
     unsigned high_water = 8192;
 
-    std::uint64_t pushed = 0, dropped = 0, blocks = 0;
+    // `underruns`: times the device ran dry while playing and was paused to refill.
+    std::uint64_t pushed = 0, dropped = 0, blocks = 0, underruns = 0;
     const std::string& error() const noexcept { return error_; }
 
 private:
@@ -61,8 +69,12 @@ private:
 
     // Sets the playback ratio from how far the queue is from its target.
     void steer();
+    // The queue level steering holds, and the level a paused device waits for.
+    unsigned target() const noexcept { return high_water / 2; }
 
     SDL_AudioStream* stream_ = nullptr;
+    // False while the device is paused waiting for the queue to fill (at open, and after it runs dry).
+    bool playing_ = false;
     std::vector<std::int16_t> block_;
     unsigned rate_ = 44100;
     std::string error_;

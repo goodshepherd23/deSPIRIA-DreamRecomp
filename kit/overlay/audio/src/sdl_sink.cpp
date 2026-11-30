@@ -30,12 +30,8 @@ bool Sink::open(unsigned rate) {
         return false;
     }
     // A device opened this way starts paused, so that an application can queue something before
-    // the first sample is due.
-    if (!SDL_ResumeAudioStreamDevice(stream_)) {
-        error_ = std::string("SDL_ResumeAudioStreamDevice: ") + SDL_GetError();
-        close();
-        return false;
-    }
+    // the first sample is due. It stays paused until flush() has queued the target (see sink.h).
+    playing_ = false;
     block_.reserve(kBlockFrames * 2);
     return true;
 }
@@ -45,6 +41,7 @@ void Sink::close() {
         SDL_DestroyAudioStream(stream_);
         stream_ = nullptr;
     }
+    playing_ = false;
     block_.clear();
 }
 
@@ -79,10 +76,25 @@ void Sink::push(std::int16_t left, std::int16_t right) {
 void Sink::flush() {
     if (!stream_ || block_.empty())
         return;
+    // Ran dry while playing: pause, so the queue refills to the target before sound resumes.
+    if (playing_ && queued_samples() == 0) {
+        SDL_PauseAudioStreamDevice(stream_);
+        playing_ = false;
+        ++underruns;
+    }
     SDL_PutAudioStreamData(stream_, block_.data(),
                            static_cast<int>(block_.size() * sizeof(std::int16_t)));
     ++blocks;
     block_.clear();
+    if (!playing_) {
+        // Nothing plays while paused, so there is nothing to steer: wait for the cushion.
+        if (queued_samples() < target())
+            return;
+        SDL_SetAudioStreamFrequencyRatio(stream_, 1.0f);
+        if (!SDL_ResumeAudioStreamDevice(stream_))
+            return;  // tried again on the next block
+        playing_ = true;
+    }
     steer();
 }
 
@@ -92,7 +104,7 @@ void Sink::steer() {
     // Proportional: a queue at the target plays at exactly 1.0, a full or empty one at the limit.
     // A steady drift settles where the error it leaves is just enough to cancel it, well inside
     // the high-water mark for any drift under the limit.
-    const float target = static_cast<float>(high_water) / 2.0f;
+    const float target = static_cast<float>(this->target());
     const float error = (static_cast<float>(queued_samples()) - target) / target;
     const float ratio = 1.0f + std::clamp(error * kMaxSteer, -kMaxSteer, kMaxSteer);
     SDL_SetAudioStreamFrequencyRatio(stream_, ratio);
