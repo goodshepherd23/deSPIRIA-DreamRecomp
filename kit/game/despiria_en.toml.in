@@ -37,6 +37,12 @@ extra = [
   0x0C0E04CE,
   0x0C0E04E2,
   0x0C0E04E8,
+  # Reached at runtime but never found by discovery: the game faulted with
+  # 'unimplemented instruction 0x0000 at 0x00000018' after 68,242 frames, and the run's
+  # 'call targets discovery never reached' report named these three (called once each).
+  0x0C0EFE0E,
+  0x0C0EFE16,
+  0x0C0EFE24,
   0x0C0F44E8,
   0x0C172F58,
   0x0C17307A,
