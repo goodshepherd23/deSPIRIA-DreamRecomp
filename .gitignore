@@ -1,2 +1,6 @@
 dist/
 *.log
+
+# The Quiver Launcher install of this kit, when it sits inside the clone.
+# It holds the built game and the disc image: gigabytes, and none of it source.
+/DeSPIRIA-DeSPIRIADreamRecomp/
