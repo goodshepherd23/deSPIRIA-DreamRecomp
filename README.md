@@ -178,10 +178,11 @@ All fixes are in `kit\overlay`, applied over dream-recomp `51a148c`:
 - **Shaders**: precompiled shader headers are used when `glslc` is not installed, so no Vulkan
   SDK is needed.
 
-The deSPIRIA configuration (`kit\game\despiria_en.toml.in`) leaves three functions to
-dream-recomp's interpreter because their translations misbehave: two crash the game, and the
-third, the thread library's context switch, starves the movie player. Those are workarounds for
-translator defects, documented in the file.
+The deSPIRIA configuration (`kit\game\despiria_en.toml.in`) leaves one function to
+dream-recomp's interpreter: the thread library's context switch, whose translation starves the
+movie player. That is a workaround for a translator defect, documented in the file. Two more
+functions were held back for crashes that v0.1.7 could no longer reproduce; translating them is
+worth 20-34% of the host time a run costs, so they are translated now.
 
 ## Credits and license
 

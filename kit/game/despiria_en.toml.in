@@ -50,19 +50,25 @@ extra = [
   0x0C173196,
 ]
 # Quarantined: translated code that misbehaves, left to the dev interpreter.
-# 0x0C0E0468 (fn_0c0e0468, 68 bytes): the translated build faults at frame 1660 with
-# 'unimplemented instruction 0x0000 at 0xf3f1fb32'; --interpret runs 3600 frames cleanly, and
-# DREAM_INTERP_RANGE bisection (2000 frames, --rtc-seed 1) narrows it to this one function.
-# 0x0C0E04AC (fn_0c0e04ac, 74 bytes, called from the one above; calls through a function
-# pointer at @(60,r2)): with the first quarantined, the run faults the same way at frame
-# 3391; bisection over a 3600-frame run narrows that fault to this function.
 # 0x0C0F44E8 (fn_0c0f44e8, 350 bytes): the thread library's preemptive context switch -- saves
 # every register and both FPU banks, asks the scheduler at 0x0C0F4664 for the next stack, restores
 # and ends in rte. Translated, movies crawl (311,040 YUV words by frame 3000 with audio fixed);
 # interpreted alone it gives exactly the pure interpreter's 5,667,840. Likely cause: the emitted
 # rte unwinds to the delivering C++ frame, resuming the preempted thread instead of the new SPC.
 # Not a repair: report it against the emitter and remove once fixed.
-exclude = [0x0C0E0468, 0x0C0E04AC, 0x0C0F44E8]
+#
+# Retired in 0.1.7: 0x0C0E0468 (fn_0c0e0468, 68 bytes) and 0x0C0E04AC (fn_0c0e04ac, 74 bytes,
+# called from the one above; calls through a function pointer at @(60,r2)). They were held back
+# for faults at frames 1660 and 3391, found by DREAM_INTERP_RANGE bisection at --rtc-seed 1.
+# Neither reproduces. Five 600-second runs with audio and a scripted pad -- including the
+# configuration the frame-1660 fault was recorded in, both of them translated and nothing else
+# changed -- pass both frames by a factor of ten and finish clean. Translating them is worth 34%
+# of host time on a run that walks and talks and 20% on one that lives in menus.
+# They have to go together. With only the first translated the boundary moves to the second
+# instead of disappearing: untranslated calls went 1,093,916 -> 1,094,905 over 35,967 frames and
+# host time fell 5.5%, because every call the interpreter used to make from inside fn_0c0e0468
+# became a call out of translated code. With both translated the same run makes 139,029.
+exclude = [0x0C0F44E8]
 
 [[relocations]]
 source = 0x0C115FD8
