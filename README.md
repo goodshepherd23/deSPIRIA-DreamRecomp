@@ -25,8 +25,8 @@ start.
   preview patch; not a playthrough.
 - **English translation v1.0** (new in v0.1.8): setup accepts all four builds (Original or Swift,
   with or without VMU party status). Each 1.0 program keeps every address this kit's configuration
-  names, and the Swift build translates and compiles with the unchanged configuration. It has not
-  been played on this kit yet; please report how it goes.
+  names, and the **Swift** build is confirmed working: it builds with the unchanged configuration
+  and boots to the English title screen. The other three builds have no reports yet.
 - **Full Game Beta 2** (v0.1.3): the **Swift + VMU party status** build is confirmed
   working. It builds with the same configuration as Beta 1. Setup also accepts the other three
   builds (Original, and either pacing without VMU party status), but no one has reported on them
