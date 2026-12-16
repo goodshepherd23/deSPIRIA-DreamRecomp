@@ -4,3 +4,6 @@ dist/
 # The Quiver Launcher install of this kit, when it sits inside the clone.
 # It holds the built game and the disc image: gigabytes, and none of it source.
 /DeSPIRIA-DeSPIRIADreamRecomp/
+
+# The translation team's patcher, if you download it into the clone. Theirs to distribute, not ours.
+deSPIRIA-English-Translation-Setup*.zip

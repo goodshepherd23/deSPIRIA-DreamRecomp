@@ -19,7 +19,11 @@ needed**. This kit adds the fixes deSPIRIA needs, its tuned configuration, and a
 - The title screen and menus, the developer logo and the opening movies with sound, and **New
   Game into the opening story**. Tested by the kit author through the opening with the Chapter 1
   preview patch; not a playthrough.
-- **Full Game Beta 2** (new in v0.1.3): the **Swift + VMU party status** build is confirmed
+- **English translation v1.0** (new in v0.1.8): setup accepts all four builds (Original or Swift,
+  with or without VMU party status). Each 1.0 program keeps every address this kit's configuration
+  names, and the Swift build translates and compiles with the unchanged configuration. It has not
+  been played on this kit yet; please report how it goes.
+- **Full Game Beta 2** (v0.1.3): the **Swift + VMU party status** build is confirmed
   working. It builds with the same configuration as Beta 1. Setup also accepts the other three
   builds (Original, and either pacing without VMU party status), but no one has reported on them
   yet.
@@ -52,47 +56,40 @@ again, because each launch overwrites it, and please open an issue with it.
 
 ## The English patch
 
-Get the translation team's
-[**Full Game Beta 2**](https://github.com/deSPIRIA-Translation-Iniative/despiria-patcher-releases/releases/tag/v1.0.0-beta2)
-(v1.0.0-beta2, 2026-11-22, `deSPIRIA-English-Translation-Setup.zip`), extract it and run
+**The full English translation is out.** The deSPIRIA Translation Initiative released
+[**deSPIRIA English Translation v1.0**](https://github.com/deSPIRIA-Translation-Iniative/despiria-patcher-releases/releases/tag/v1.0.0)
+(v1.0.0, 2026-12-15), the finished translation after the Full Game betas. Download
+`deSPIRIA-English-Translation-Setup.zip` from that page, extract it and run
 `deSPIRIA-English-Translation-Setup.exe` on your own disc dump. It takes a GDI or CHD image and
 writes an English-patched `despiria.gdi`; choose that file when this kit's setup asks for your
-disc. Running it on a disc you already patched with Beta 1 is fine, per the team.
+disc. Kit v0.1.8 and later accept it.
 
 - **The whole story is in English**, start to finish, along with menus, MIND and item names,
   battle text, maps, signposts and the translated graphics.
 - **Pacing:** *Original* (retail enemy health, encounter rate and rewards) or *Swift* (shorter
-  regular battles, fewer random encounters, quicker MIND visuals, rewards rebalanced). The kit
-  accepts either.
-- **VMU live party status** is an experimental option, off by default; the team asks you to try it
-  only if you want to help test it.
+  regular battles, fewer random encounters, quicker MIND visuals, rewards rebalanced to keep
+  progression and income). The kit accepts either.
+- **VMU party status** is an optional extra, off by default. The team describes it as tested on
+  real hardware and meant for real hardware, and says to leave it off on an emulator, where you
+  won't see it. The same goes for this kit: dream-recomp accepts the game's VMU screen updates
+  but does not show them. The kit still accepts discs patched with it.
 - The setup also includes a save editor.
 
-**New in Beta 2**, per the team's notes: the setup wizard no longer fails at the end with VMU live
-party status on, and it checks for the wrong disc, bad dumps and unwritable folders before it
-starts. In the game, save and load slot names fit their frames, choice popups and the MIND legend
-draw their full borders, item-menu party names are spaced properly, robot speech wraps only at word
-breaks, and the dialogue reveal speed is retuned. The team calls the slot-name, robot-wrapping and
-border fixes checked on paper but not yet booted on a console.
+The release zip's SHA-256 is
+`941bd7cdd9059e400e5c588eb284dc6e2b147ac4bc7827e4644312938ff4a266` (the release also lists it in
+`SHA256SUMS.txt`); the setup program is unsigned, so some antivirus engines flag it. Before you
+re-patch or switch, **back up your memory card** (`saves\vmu-a1.bin` in your
+[data folder](#where-your-files-live)).
 
-It is a **beta for feedback**, not the final release: expect rough edges and report them to the
-team on their Discord thread, with the build hash from their release notes. Old saves should load,
-but the team asks you to **back up your saves first** (with this kit that's `saves\vmu-a1.bin` in
-your [data folder](#where-your-files-live)).
+### Still on a beta or the Chapter 1 preview?
 
-The Beta 2 release zip's SHA-256 is
-`883a89c3335b332823940744c2ef100fd4b86a2f4b8605df0af13b60caa3796d`; the setup program is unsigned,
-so some antivirus engines flag it.
-
-### Still on Beta 1 or the Chapter 1 preview?
-
-The kit still accepts Full Game Beta 1 discs (all four builds). To move to Beta 2, back up your
-memory card, re-patch your disc with Beta 2, then run `deSPIRIA.exe --setup` and choose the new
-`.gdi`.
+Re-patch your disc with v1.0, then run `deSPIRIA.exe --setup` and choose the new `.gdi`; the game
+is rebuilt for it. The kit still accepts discs patched with Full Game Beta 2 or Beta 1 (all four
+builds of each), so nothing breaks if you wait.
 
 It also still accepts discs patched with the earlier Chapter 1 preview (any of its Original, Brisk
-or Swift settings), but that preview translates only Chapter 1's story. Re-patching with Full Game
-Beta 2 is the way to read the rest; if you stay on the preview,
+or Swift settings), but that preview translates only Chapter 1's story. Re-patching with v1.0 is
+the way to read the rest; if you stay on the preview,
 [LunaTranslator](https://github.com/HIllya51/LunaTranslator) in OCR mode (Japanese to English,
 region over the whole picture, since deSPIRIA has no fixed dialogue box) or popomocco's
 [complete translated playthrough on YouTube](https://www.youtube.com/playlist?list=PLNWIo8BxEFzYPOp2jkPlwOrT1MoDREDCq)
@@ -113,7 +110,7 @@ come through the launcher too.
 On first launch a setup window opens:
 
 1. It asks for your English-patched `.gdi` and checks it is deSPIRIA with the English patch
-   (Full Game Beta 2, or the earlier Beta 1 or Chapter 1 preview).
+   (v1.0, or the earlier Full Game Beta 2, Beta 1 or Chapter 1 preview).
 2. It downloads the build tools into `tools\` in the data folder: a portable clang (llvm-mingw),
    CMake, Ninja, Python, SDL3 and the Vulkan headers, about 1 GB unpacked. Every download is
    pinned and checked.

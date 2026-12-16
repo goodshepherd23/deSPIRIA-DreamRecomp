@@ -48,6 +48,11 @@ $Pins = @{
 # this program. Every one keeps the code the configuration names at the same addresses; the
 # translation edits text in place and appends its own code past the original program.
 $KnownBoot = @{
+    # v1.0 (v1.0.0, 2026-12-15), the full release
+    'b88d9c9a7e5bc6538fede758292dd8408fd1304f5a001739f661edd712524bef' = @{ Label = 'English translation v1.0, Original speed'; Title = 'English 1.0' }
+    '788c25f1855e6a5c5f0b2807e1aed3e75244bd9e170981bd755f83ff180482af' = @{ Label = 'English translation v1.0, Swift speed'; Title = 'English 1.0' }
+    '40807934be900809a930e5ada525cf170439f9b57d529783668177b2490efe95' = @{ Label = 'English translation v1.0, Original speed, VMU party status'; Title = 'English 1.0' }
+    '455ab991eecf07e4eace911103afb3a7d2573f601c04c4bbfac6e8b578090e6d' = @{ Label = 'English translation v1.0, Swift speed, VMU party status'; Title = 'English 1.0' }
     # Full Game Beta 2 (v1.0.0-beta2, 2026-11-22)
     'fe32365ca712b77d0061ad783e347fb61735a6f09f21607e2d4b25b0c3f9ee83' = @{ Label = 'English translation, Full Game Beta 2, Original speed'; Title = 'English 1.0 beta 2' }
     '256979b4be8cb0ed4c76bff141d8bb1e0dbf96136d864dfec228d0595a5473cb' = @{ Label = 'English translation, Full Game Beta 2, Swift speed'; Title = 'English 1.0 beta 2' }
@@ -142,7 +147,7 @@ $fields = @{}; foreach ($kv in ("$info" -split '\s+')) { $k, $v = $kv -split '='
 if ($fields.product -ne 'T14402M') { Fail "This disc is $($fields.product), not deSPIRIA (T14402M)." }
 if (-not $KnownBoot.ContainsKey($fields.sha256)) {
     if ($fields.size -eq '1484260') { Fail 'This is the original Japanese disc. Apply the English patch to it first (see README), then choose the patched .gdi.' }
-    Fail "This deSPIRIA disc's program is not one this kit knows (sha256 $($fields.sha256)). It supports the English translation's Full Game Beta 2, Beta 1 and Chapter 1 preview; see README."
+    Fail "This deSPIRIA disc's program is not one this kit knows (sha256 $($fields.sha256)). It supports the English translation's v1.0, Full Game Beta 2, Beta 1 and Chapter 1 preview; see README."
 }
 $variant = $KnownBoot[$fields.sha256]
 Write-Host "Disc: $Disc"
