@@ -10,13 +10,15 @@ dream-recomp translates the game's SH-4 program into C++ ahead of time and compi
 graphics and sound hardware are emulated, and the console BIOS is replaced, so **no BIOS is
 needed**. This kit adds the fixes deSPIRIA needs, its tuned configuration, and a launcher.
 
-New to deSPIRIA? Marsh's video
-[**The deSPIRIA Experience**](https://www.youtube.com/watch?v=de-8Vz5Ng0A) is a good place to
-start.
-
 > **You need your own game.** This kit contains no game data, no translation files and no
 > dream-recomp build. On first launch it downloads dream-recomp's public source and a portable
 > compiler, and builds deSPIRIA on your PC from your own disc. The compiled game stays on your PC.
+
+## Media
+
+New to deSPIRIA? Marsh's video **The deSPIRIA Experience** is a good place to start.
+
+[![The deSPIRIA Experience, a video by Marsh](https://i.ytimg.com/vi/de-8Vz5Ng0A/hqdefault.jpg)](https://www.youtube.com/watch?v=de-8Vz5Ng0A)
 
 ## What works
 
