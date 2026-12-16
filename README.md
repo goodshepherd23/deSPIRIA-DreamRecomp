@@ -10,6 +10,10 @@ dream-recomp translates the game's SH-4 program into C++ ahead of time and compi
 graphics and sound hardware are emulated, and the console BIOS is replaced, so **no BIOS is
 needed**. This kit adds the fixes deSPIRIA needs, its tuned configuration, and a launcher.
 
+New to deSPIRIA? Marsh's video
+[**The deSPIRIA Experience**](https://www.youtube.com/watch?v=de-8Vz5Ng0A) is a good place to
+start.
+
 > **You need your own game.** This kit contains no game data, no translation files and no
 > dream-recomp build. On first launch it downloads dream-recomp's public source and a portable
 > compiler, and builds deSPIRIA on your PC from your own disc. The compiled game stays on your PC.
@@ -89,11 +93,7 @@ builds of each), so nothing breaks if you wait.
 
 It also still accepts discs patched with the earlier Chapter 1 preview (any of its Original, Brisk
 or Swift settings), but that preview translates only Chapter 1's story. Re-patching with v1.0 is
-the way to read the rest; if you stay on the preview,
-[LunaTranslator](https://github.com/HIllya51/LunaTranslator) in OCR mode (Japanese to English,
-region over the whole picture, since deSPIRIA has no fixed dialogue box) or popomocco's
-[complete translated playthrough on YouTube](https://www.youtube.com/playlist?list=PLNWIo8BxEFzYPOp2jkPlwOrT1MoDREDCq)
-fill in the later chapters.
+the way to read the rest.
 
 Switching discs: patch the new disc, then run `deSPIRIA.exe --setup` and choose it. The game is
 rebuilt for the new disc's program automatically.
