@@ -43,15 +43,6 @@ New to deSPIRIA? Marsh's video **The deSPIRIA Experience** is a good place to st
   [data folder](#where-your-files-live), outside the app folder.
 - Keyboard and SDL-compatible controllers.
 
-This is early: expect rough edges, and keep a copy of your memory card. One known fault: a Beta 2
-run stopped with `unimplemented instruction 0x0000 at 0x00000018` after 68,242 frames, about
-nineteen minutes in. It is unexplained. v0.1.5 adds the three call targets that run's
-`--suggest-config` report named, so they are translated rather than interpreted, but that is a
-coverage change and not a fix: a deterministic 1150-second A/B reached all three in the
-pre-0.1.5 build without faulting. If it happens to you, v0.1.6 writes the call site and
-the registers to `game.log` beside the message; copy that file aside before you start
-again, because each launch overwrites it, and please open an issue with it.
-
 ## What you need
 
 - Windows 10 or 11, 64-bit, with a Vulkan-capable GPU (any recent Intel, AMD or NVIDIA).
