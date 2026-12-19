@@ -25,7 +25,7 @@ New to deSPIRIA? Marsh's video **The deSPIRIA Experience** is a good place to st
 - The title screen and menus, the developer logo and the opening movies with sound, and **New
   Game into the opening story**. Tested by the kit author through the opening with the Chapter 1
   preview patch; not a playthrough.
-- **English translation v1.0** (new in v0.1.8): setup accepts all four builds (Original or Swift,
+- **English translation v1.0** (v0.1.8): setup accepts all four builds (Original or Swift,
   with or without VMU party status). Each 1.0 program keeps every address this kit's configuration
   names, and the **Swift** build is confirmed working: it builds with the unchanged configuration
   and boots to the English title screen. The other three builds have no reports yet.
@@ -36,6 +36,10 @@ New to deSPIRIA? Marsh's video **The deSPIRIA Experience** is a good place to st
 - **Full Game Beta 1** (v0.1.2): the **Swift** build is confirmed working. Setup also accepts the
   Original and VMU party status builds, but no one has reported on them yet.
 - **Full speed** on a 15 W Intel i7-1355U laptop with integrated graphics.
+- **Smoother movies and transitions** (new in v0.1.9): the game needs about half the CPU time
+  it did, disc reads no longer hold up the game on a hard disk, and vsync no longer adds
+  hitches. Movies were where slower PCs stuttered. See
+  [what this kit changes](#what-this-kit-changes-in-dream-recomp).
 - **Clean sound from the start** (v0.1.4): sound no longer glitches while the game is loading. A
   25-second test from boot on Beta 2 had no dropouts; see
   [what this kit changes](#what-this-kit-changes-in-dream-recomp).
@@ -164,6 +168,22 @@ All fixes are in `kit\overlay`, applied over dream-recomp `51a148c`:
   short gap instead of a run of crackles.
 - **Letterbox bars** (v0.1.1): in a wide window the right-hand bar showed the picture's last
   column smeared across it; the bars are now black.
+- **Smooth movies and transitions** (v0.1.9): three causes of stutter, each measured.
+  - Every guest memory access went through a virtual call and the full address decoder, which
+    took over half of the CPU time during movies. Main RAM is now read and written inline. Movies
+    cost 2.3 times less CPU time and other scenes 1.7 times less, and a 120-second run ends with
+    every byte of RAM and video memory identical to before.
+  - The disc image was read one sector at a time on the game's own thread. On a hard disk with a
+    cold cache, single reads held the game for 0.2 to 0.8 seconds, including in the middle of
+    movies. A background thread now reads ahead in 294 KB chunks.
+  - The window presents in mailbox mode (tear-free, like vsync) where the driver offers it. Under
+    vsync, each frame's drawing queued behind the previous frame's present and waited for the
+    monitor's refresh, so the monitor's clock and the game's beat against each other and caused
+    regular hitches. `--present-mode vsync` brings vsync back.
+  - In one 125-second windowed test, frames over the 16.7 ms budget fell from 1,568 to 53.
+- **Measuring** (v0.1.9): `DREAM_FRAME_LOG=file.txt` writes one line per frame with the time it
+  took and where that time went. `DREAM_NO_FAST_RAM=1` turns the inline RAM path off, for
+  comparison. `DREAM_GPU=text` draws on the graphics card whose name contains the text.
 - **Windows builds** copy the DLLs a program needs next to it.
 - **Shaders**: precompiled shader headers are used when `glslc` is not installed, so no Vulkan
   SDK is needed.

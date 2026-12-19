@@ -155,6 +155,12 @@ struct Live {
     // The guest has handed the hardware a display list. Draw it, then put the result where the
     // hardware would have put it.
     void render(const std::vector<std::uint32_t>& stream) {
+        const auto t0 = std::chrono::steady_clock::now();
+        struct Acc {
+            std::chrono::steady_clock::duration& d;
+            std::chrono::steady_clock::time_point t;
+            ~Acc() { d += std::chrono::steady_clock::now() - t; }
+        } acc{render_time, t0};
         last_stream = stream;  // kept so F11 can write the list that drew what is on screen
         decoder.reset();
         decoder.feed_stream(stream.data(), stream.size());
@@ -235,6 +241,11 @@ struct Live {
     // Returns false when the user has closed the window.
     bool present(std::uint64_t frame, std::uint64_t guest_cycles) {
         guest_frame = frame;
+        struct Acc {
+            std::chrono::steady_clock::duration& d;
+            std::chrono::steady_clock::time_point t;
+            ~Acc() { d += std::chrono::steady_clock::now() - t; }
+        } acc{present_time, std::chrono::steady_clock::now()};
         if (!window.poll())
             return false;
         update_counter(guest_cycles);
@@ -633,6 +644,8 @@ struct Live {
     std::string error;
     std::uint64_t rendered = 0, written_back = 0, presented = 0, palette_changes = 0,
                   decoded_frames = 0, backgrounds = 0;
+    // DREAM_FRAME_LOG: host time spent drawing and presenting, accumulated between vblanks.
+    std::chrono::steady_clock::duration render_time{}, present_time{};
     std::uint32_t target_address = 0;
     std::uint64_t guest_frame = 0;
     std::vector<std::uint32_t> last_stream;
@@ -1059,9 +1072,9 @@ void usage(const char* argv0, std::FILE* out) {
         "  --window               open a window and play; implies sound\n"
         "  --scale N              draw at N times the guest's 640x480 (1 to 4, default 1)\n"
         "  --fps                  start with the on-screen frame-rate counter showing\n"
-        "  --present-mode M       vsync (default), mailbox or immediate. The default paces the\n"
-        "                         whole run to the panel, so --unthrottled with a window measures\n"
-        "                         the refresh rate rather than the emulator.\n"
+        "  --present-mode M       mailbox (default; vsync where the driver has no mailbox),\n"
+        "                         vsync or immediate. vsync paces the whole run to the panel, so\n"
+        "                         --unthrottled with a window measures the refresh rate.\n"
         "  --bindings FILE        controller bindings; the default is one file per user, shared\n"
         "                         by every title. F1 (or a pad's select button) opens the screen\n"
         "                         that edits them, and writes them back here.\n"
@@ -1144,7 +1157,12 @@ int main(int argc, char** argv) {
 #ifdef DREAM_WITH_RENDERER
     // --present-mode: vsync paces the run to the panel, which is right for playing and wrong for
     // measuring. Nothing about the guest changes either way.
-    auto present_mode = dream::render::vk::Window::PresentMode::Fifo;
+    // Mailbox by default: tear-free like vsync, but a present never holds the queue until the
+    // panel's next refresh. Under FIFO the next frame's offscreen render queued behind it and the
+    // emulation thread waited for the panel, so two clocks (the guest's and the panel's) beat
+    // against each other: up to a refresh of hitch per beat, measured as 532 frames over budget in
+    // 125 s against 172 with mailbox. Surfaces without mailbox fall back to FIFO.
+    auto present_mode = dream::render::vk::Window::PresentMode::Mailbox;
 #endif
     // --bindings FILE: where the controller layout is read from and written back to. Unset means
     // the host's per-user settings directory, so one layout follows the player across every title.
@@ -1632,11 +1650,44 @@ int main(int argc, char** argv) {
         // or two absorbs ordinary jitter; anything longer is a hitch that has already been seen.
         const auto kPaceSlack = std::chrono::milliseconds(50);
         auto previous_vblank = std::move(sys.spg.on_vblank_out);
-        sys.spg.on_vblank_out = [&, previous_vblank, started, paused_for, kPaceSlack]() mutable {
+        // DREAM_FRAME_LOG=FILE: one line per vblank with the host time the frame took (sleep
+        // excluded) and where it went, to find what makes a scene hitch.
+        std::shared_ptr<FILE> frame_log;
+        if (const char* p = std::getenv("DREAM_FRAME_LOG"))
+            if (FILE* f = std::fopen(p, "w")) {
+                frame_log.reset(f, [](FILE* x) { std::fclose(x); });
+                std::fprintf(f, "frame work_ms render_ms present_ms decoded reloaded overwritten "
+                                "palette renders\n");
+            }
+        auto last_wake = std::chrono::steady_clock::now();
+        std::uint32_t log_dec = 0, log_rel = 0, log_ovr = 0;
+        std::uint64_t log_pal = 0, log_ren = 0;
+        sys.spg.on_vblank_out = [&, previous_vblank, started, paused_for, kPaceSlack, frame_log,
+                                 last_wake, log_dec, log_rel, log_ovr, log_pal,
+                                 log_ren]() mutable {
             if (previous_vblank)
                 previous_vblank();
             if (!live->present(sys.spg.frames(), sys.ctx.cycles))
                 throw StopRun{"the window was closed"};
+            if (frame_log) {
+                using ms = std::chrono::duration<double, std::milli>;
+                const auto now = std::chrono::steady_clock::now();
+                auto& tc = live->renderer.textures();
+                std::fprintf(frame_log.get(), "%llu %.2f %.2f %.2f %u %u %u %llu %llu\n",
+                             static_cast<unsigned long long>(sys.spg.frames()),
+                             ms(now - last_wake).count(), ms(live->render_time).count(),
+                             ms(live->present_time).count(), tc.decoded - log_dec,
+                             tc.reloaded - log_rel, tc.overwritten - log_ovr,
+                             static_cast<unsigned long long>(live->palette_changes - log_pal),
+                             static_cast<unsigned long long>(live->rendered - log_ren));
+                log_dec = tc.decoded;
+                log_rel = tc.reloaded;
+                log_ovr = tc.overwritten;
+                log_pal = live->palette_changes;
+                log_ren = live->rendered;
+                live->render_time = {};
+                live->present_time = {};
+            }
             // The binding screen stops the guest rather than drawing over a running one: nobody
             // rebinds a control mid-corner, and a control being captured cannot also be played.
             // The window keeps presenting, so the screen still draws and still answers the player.
@@ -1655,8 +1706,10 @@ int main(int argc, char** argv) {
             // Scripted presses win while they are held, so --press still works with a window open.
             if (scripted.empty() || pad_ptr->state.buttons == 0xFFFFu)
                 live->read_controls(pad_ptr->state);
-            if (unthrottled)
+            if (unthrottled) {
+                last_wake = std::chrono::steady_clock::now();
                 return;
+            }
             const auto guest =
                 std::chrono::duration<double>(static_cast<double>(sys.ctx.cycles) / 200e6);
             const auto target =
@@ -1665,7 +1718,11 @@ int main(int argc, char** argv) {
             const auto now = std::chrono::steady_clock::now();
             if (target > now && target - now < std::chrono::seconds(1)) {
                 std::this_thread::sleep_for(target - now);
-            } else if (now - target > kPaceSlack) {
+                last_wake = std::chrono::steady_clock::now();
+                return;
+            }
+            last_wake = now;
+            if (now - target > kPaceSlack) {
                 // Behind. Forgive the debt instead of running flat out until the guest has caught
                 // up: a sprint plays the next stretch fast-forward and produces sound faster than
                 // the device consumes it, so the sink throws blocks away and the player hears
@@ -1675,6 +1732,34 @@ int main(int argc, char** argv) {
         };
     }
 #endif
+    // Headless DREAM_FRAME_LOG: host time between vblanks, which is the guest's own cost (CPU,
+    // sound processor, devices) with no drawing.
+    if (!window_mode)
+        if (const char* p = std::getenv("DREAM_FRAME_LOG"))
+            if (FILE* f = std::fopen(p, "w")) {
+                std::shared_ptr<FILE> log(f, [](FILE* x) { std::fclose(x); });
+                std::fprintf(f, "frame work_ms interp_insns interp_runs gd_sectors read_ms\n");
+                auto previous = std::move(sys.spg.on_vblank_out);
+                auto last = std::chrono::steady_clock::now();
+                std::uint64_t ii = 0, ir = 0, gs = 0, rn = 0;
+                sys.spg.on_vblank_out = [&sys, &bios, previous, log, last, ii, ir, gs, rn]() mutable {
+                    if (previous)
+                        previous();
+                    const auto now = std::chrono::steady_clock::now();
+                    std::fprintf(log.get(), "%llu %.2f %llu %llu %llu %.2f\n",
+                                 static_cast<unsigned long long>(sys.spg.frames()),
+                                 std::chrono::duration<double, std::milli>(now - last).count(),
+                                 static_cast<unsigned long long>(sys.interpreted_instructions - ii),
+                                 static_cast<unsigned long long>(sys.interpreter_runs - ir),
+                                 static_cast<unsigned long long>(bios.sectors_read - gs),
+                                 static_cast<double>(bios.read_ns - rn) / 1e6);
+                    rn = bios.read_ns;
+                    ii = sys.interpreted_instructions;
+                    ir = sys.interpreter_runs;
+                    gs = bios.sectors_read;
+                    last = now;
+                };
+            }
     // Real-time clock: the host date at start, then one tick per guest second.
     // AICA control block with the ARM7 that runs the title's sound driver from sound RAM
     // (WP2.5; no sound generation yet).
@@ -1918,6 +2003,16 @@ int main(int argc, char** argv) {
     (void)replay_self_check;
     (void)replay_only;
 #endif
+    // Guest RAM accesses go inline (dream::Memory's fast path) instead of through the address
+    // decoder; that decoder was over half the host time of a movie. Stores stay on the decoder
+    // while anything has to see each one. DREAM_NO_FAST_RAM turns it off, to compare.
+    {
+        const bool observe_stores = sys.memory.hash_writes ||
+                                    static_cast<bool>(sys.memory.on_watch_write) || replay_all ||
+                                    replay_self_check || !replay_only.empty();
+        if (!std::getenv("DREAM_NO_FAST_RAM"))
+            sys.memory.set_fast_ram(sys.memory.ram(), !observe_stores);
+    }
     dream::sh4::GuestFn entry = dream::sh4::find_function(cfg.entry);
     if (!entry) {
         std::fprintf(stderr, "no translated function at entry 0x%08x\n", cfg.entry);
