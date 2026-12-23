@@ -36,7 +36,10 @@ New to deSPIRIA? Marsh's video **The deSPIRIA Experience** is a good place to st
 - **Full Game Beta 1** (v0.1.2): the **Swift** build is confirmed working. Setup also accepts the
   Original and VMU party status builds, but no one has reported on them yet.
 - **Full speed** on a 15 W Intel i7-1355U laptop with integrated graphics.
-- **Smoother movies and transitions** (new in v0.1.9): the game needs about half the CPU time
+- **No more random crashes** (new in v0.1.10): the game could crash after a few minutes, or freeze,
+  with `0x00000018` in `game.log`. See
+  [what this kit changes](#what-this-kit-changes-in-dream-recomp).
+- **Smoother movies and transitions** (v0.1.9): the game needs about half the CPU time
   it did, disc reads no longer hold up the game on a hard disk, and vsync no longer adds
   hitches. Movies were where slower PCs stuttered. See
   [what this kit changes](#what-this-kit-changes-in-dream-recomp).
@@ -181,6 +184,11 @@ All fixes are in `kit\overlay`, applied over dream-recomp `51a148c`:
     monitor's refresh, so the monitor's clock and the game's beat against each other and caused
     regular hitches. `--present-mode vsync` brings vsync back.
   - In one 125-second windowed test, frames over the 16.7 ms budget fell from 1,568 to 53.
+- **Random crashes and freezes** (v0.1.10): the game runs several threads and switches between them
+  on a timer. When a paused function was resumed at the moment the timer fired, the translated code
+  saved the start of the function as the place to continue from, not the place it had reached. The
+  function later ran again from the top on a half-used stack, and the game jumped to a junk address
+  or a thread died. The right address is saved now (`translator\src\emit\emit.cpp`).
 - **Measuring** (v0.1.9): `DREAM_FRAME_LOG=file.txt` writes one line per frame with the time it
   took and where that time went. `DREAM_NO_FAST_RAM=1` turns the inline RAM path off, for
   comparison. `DREAM_GPU=text` draws on the graphics card whose name contains the text.
