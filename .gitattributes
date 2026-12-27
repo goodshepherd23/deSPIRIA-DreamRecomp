@@ -1,0 +1,16 @@
+# Ship every file with the same bytes wherever the release is built (as in v0.1.10).
+* text eol=crlf
+/kit/kit-version.txt text eol=lf
+/kit/overlay/render/src/vk/context.cpp text eol=lf
+/kit/overlay/runtime/boot/boot_main.cpp text eol=lf
+/kit/overlay/runtime/include/dream/runtime/memory.h text eol=lf
+/kit/overlay/runtime/include/dream/runtime/hle/bios.h text eol=lf
+/kit/overlay/runtime/include/dream/runtime/mem/dc_memory.h text eol=lf
+/kit/overlay/runtime/src/system.cpp text eol=lf
+/kit/overlay/runtime/src/gdrom/disc.cpp text eol=lf
+/kit/overlay/runtime/src/hle/bios.cpp text eol=lf
+/kit/overlay/runtime/src/mem/dc_memory.cpp text eol=lf
+/kit/overlay/runtime/src/sh4/abi_bare.cpp text eol=lf
+/kit/overlay/translator/src/emit/emit.cpp text eol=lf
+# Stored with CRLF already.
+/kit/overlay/render/prebuilt-shaders/*.h -text

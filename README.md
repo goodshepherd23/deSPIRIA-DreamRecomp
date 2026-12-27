@@ -150,6 +150,20 @@ higher resolution.
 
 A file named `portable.txt` beside `deSPIRIA.exe` keeps all of this in the app folder instead.
 
+## Antivirus warnings
+
+`deSPIRIA.exe` is a small, unsigned launcher, and some antivirus engines flag programs that do what
+it does:
+
+- It runs `kit\setup.ps1` in PowerShell for setup, in a console window you can see.
+- It starts the game, `game\despiria_en_boot.exe`, which setup built on your PC, and puts it on the
+  CPU's fastest cores at above-normal priority.
+
+From v0.1.11, releases are built by GitHub Actions from this repository's source
+(`.github/workflows/release.yml`). To check that your download is one of those builds:
+
+`gh attestation verify deSPIRIA-DreamRecomp-v0.1.11-windows-x64.zip --repo goodshepherd23/deSPIRIA-DreamRecomp`
+
 ## What this kit changes in dream-recomp
 
 All fixes are in `kit\overlay`, applied over dream-recomp `51a148c`:
