@@ -159,10 +159,10 @@ it does:
 - It starts the game, `game\despiria_en_boot.exe`, which setup built on your PC, and puts it on the
   CPU's fastest cores at above-normal priority.
 
-From v0.1.11, releases are built by GitHub Actions from this repository's source
+From v0.1.12, releases are built by GitHub Actions from this repository's source
 (`.github/workflows/release.yml`). To check that your download is one of those builds:
 
-`gh attestation verify deSPIRIA-DreamRecomp-v0.1.11-windows-x64.zip --repo goodshepherd23/deSPIRIA-DreamRecomp`
+`gh attestation verify deSPIRIA-DreamRecomp-v0.1.12-windows-x64.zip --repo goodshepherd23/deSPIRIA-DreamRecomp`
 
 ## What this kit changes in dream-recomp
 
