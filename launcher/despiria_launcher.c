@@ -6,7 +6,8 @@
  * the app folder instead.
  *
  * 1. Runs kit\setup.ps1 when the game has not been built for this kit version yet (it asks for the
- *    disc the first time).
+ *    disc the first time). The kit version is not the release number: a launcher-only release keeps
+ *    it, so nobody has to rebuild. See tools\package.ps1.
  * 2. Starts game\despiria_en_boot.exe in a window with sound, the memory card in saves\, maximized
  *    and focused. The game draws at the Dreamcast's 640x480 and is scaled to the window, which
  *    keeps it at full speed on integrated graphics; pass --scale 2 for a sharper picture on a
@@ -151,12 +152,11 @@ static int play(const wchar_t *args) {
         si.dwFlags = STARTF_USESTDHANDLES; si.hStdOutput = out; si.hStdError = out; si.hStdInput = in;
     }
     /* The game's DLLs (SDL3, libc++, libunwind) sit beside it, where Windows looks first. */
-    BOOL ok = CreateProcessW(exe, cmd, NULL, NULL, TRUE, CREATE_NO_WINDOW | CREATE_SUSPENDED, NULL, dir, &si, &pi);
+    BOOL ok = CreateProcessW(exe, cmd, NULL, NULL, TRUE, CREATE_NO_WINDOW, NULL, dir, &si, &pi);
     if (out != INVALID_HANDLE_VALUE) CloseHandle(out);
     if (in != INVALID_HANDLE_VALUE) CloseHandle(in);
     if (!ok) { fail(L"The game could not start. Run deSPIRIA.exe --rebuild to rebuild it."); return 1; }
     place_on_fast_cores(pi.hProcess);
-    ResumeThread(pi.hThread);
     CloseHandle(pi.hThread);
 
     /* Launched from a launcher, the window can otherwise come up without keyboard focus. */
