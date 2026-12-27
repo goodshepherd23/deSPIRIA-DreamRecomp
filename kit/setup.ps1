@@ -199,6 +199,11 @@ New-Item -ItemType Directory -Force -Path "$gsrc\extracted\fs" | Out-Null
 Copy-Item -LiteralPath "$kit\game\CMakeLists.txt" -Destination $gsrc
 Copy-Item -LiteralPath $toml -Destination "$gsrc\despiria_en.toml"
 Copy-Item -LiteralPath $boot -Destination "$gsrc\extracted\fs\1ST_READ.BIN"
+# Zips carry no time zone, so files packed on a UTC machine can unpack with dates hours ahead of this
+# PC's clock, and Ninja refuses to build from files dated in the future. Date any such files now.
+$now = Get-Date
+Get-ChildItem -LiteralPath $src -Recurse -File | Where-Object { $_.LastWriteTime -gt $now } |
+    ForEach-Object { $_.LastWriteTime = $now }
 
 # ---------------------------------------------------------------- build
 Step 'Translating and compiling deSPIRIA (about 5 to 15 minutes)'
